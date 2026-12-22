@@ -1,0 +1,75 @@
+name: Publish Safari 1.14
+
+on:
+  push:
+    branches:
+      - publish-safari-1.14
+    paths:
+      - .github/workflows/publish-safari-1.14.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-safari-1.14
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out publication tools
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare and verify public Safari 1.14
+        id: prepare
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .github/scripts/prepare-safari-1.14.py "$RUNNER_TEMP/prepare-safari-1.14.py"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 'c0da4132ffbcb081f812346229a57909a8fcb1c6'
+          git switch --detach c0da4132ffbcb081f812346229a57909a8fcb1c6
+          python3 "$RUNNER_TEMP/prepare-safari-1.14.py"
+          node --check safari/VIRM_Assistant_Safari_Mac.user.js
+          node --check safari/VIRM_Assistant_Safari_Mobile.user.js
+          sha256sum --check <<'SHA256'
+          237cb301d4a55b90f77eb7638b87df15e378fc9f90fe799167fbc2bec0bb1d43  safari/VIRM_Assistant_Safari_Mac.user.js
+          3b890f263a1555d4ac45ece00aad3afbb3e5057097bbc2d5cbf8d35206745f8a  safari/VIRM_Assistant_Safari_Mac.meta.js
+          64f9a1da708f624f3d936e465b3f6105d2bb0b085dce1034e7cddaefa9dde92d  safari/VIRM_Assistant_Safari_Mobile.user.js
+          30684fce94d69507c574b697728927c137e0e652c6d6d8974f88f143e3126bec  safari/VIRM_Assistant_Safari_Mobile.meta.js
+          c7dbbe98f4c9e902c6174ab708e52c95fc3aabda99fdf9bfc9030a9134bbe342  README.md
+          aa60f8a6f2858d54f3c3b22d4539ddc18cd3d4c734582c7375e20e1abfaa3453  INSTALLATION.md
+          a7bee5bb0b7c98b680540b4a720c90d372a5b60c1ac7baaa4effc00f5cbd4c7a  INSTALLATION_EN.md
+          1ff8de528b520bdb78f393b59fac33181406cfdcfd020108097935514eeacff4  safari/RELEASE_NOTES_1.14.md
+          SHA256
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md INSTALLATION.md INSTALLATION_EN.md safari/VIRM_Assistant_Safari_Mac.user.js safari/VIRM_Assistant_Safari_Mac.meta.js safari/VIRM_Assistant_Safari_Mobile.user.js safari/VIRM_Assistant_Safari_Mobile.meta.js safari/RELEASE_NOTES_1.14.md
+          git commit -m 'Publish Safari Mac and Mobile 1.14: fix missing PP and first-training cache'
+          git push origin HEAD:main
+          echo "release_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish verified Safari downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ steps.prepare.outputs.release_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v1.14 \
+            --target "$RELEASE_SHA" \
+            --title 'VIRM Assistant 1.14 – Safari Mac & Mobile' \
+            --notes-file safari/RELEASE_NOTES_1.14.md \
+            --draft
+          gh release upload v1.14 \
+            safari/VIRM_Assistant_Safari_Mac.user.js \
+            safari/VIRM_Assistant_Safari_Mac.meta.js \
+            safari/VIRM_Assistant_Safari_Mobile.user.js \
+            safari/VIRM_Assistant_Safari_Mobile.meta.js
+          gh release edit v1.14 --draft=false --latest
+          gh release view v1.14 --json url,tagName,isDraft,targetCommitish
