@@ -3,7 +3,7 @@
 // @name:da      VIRM Assistant – Safari Mac
 // @name:en      VIRM Assistant – Safari Mac
 // @namespace    https://www.virtualmanager.com/
-// @version      1.12
+// @version      1.14
 // @description  VIRM Assistant til Virtual Manager på Safari til Mac.
 // @description:da VIRM Assistant til Virtual Manager på Safari til Mac.
 // @description:en VIRM Assistant for Virtual Manager on Safari for Mac.
@@ -142,7 +142,7 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
   chromeShim.runtime={
     ...(chromeShim.runtime||{}),
     getURL(path){return resourceUrls[String(path||"").replace(/^\/+/,"")]||"";},
-    getManifest(){return {name:"VIRM Assistant",version:"1.12.0",version_name:"1.12"};},
+    getManifest(){return {name:"VIRM Assistant",version:"1.14.0",version_name:"1.14"};},
   };
   globalThis.chrome=chromeShim;
 
@@ -151,7 +151,7 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
   pageCss.textContent=VIRM_MAC_PAGE_CSS+"\n"+VIRM_MAC_TRAINING_HOST_CSS;
   (document.head||document.documentElement).appendChild(pageCss);
 
-/* ===== Chrome 1.12 source: localization.js ===== */
+/* ===== Chrome 1.14 source: localization.js ===== */
 (() => {
   "use strict";
 
@@ -911,7 +911,7 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
     attributes: true, attributeFilter: ["lang", "xml:lang", "content"] });
 })();
 
-/* ===== Chrome 1.12 source: request_guard.js ===== */
+/* ===== Chrome 1.14 source: request_guard.js ===== */
 (() => {
   "use strict";
 
@@ -1401,10 +1401,10 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
   else document.addEventListener("DOMContentLoaded", applyDomState, { once: true });
 })();
 
-/* ===== Chrome 1.12 source: version.js ===== */
-globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.12";
+/* ===== Chrome 1.14 source: version.js ===== */
+globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.14";
 
-/* ===== Chrome 1.12 source: layout_observer.js ===== */
+/* ===== Chrome 1.14 source: layout_observer.js ===== */
 // Shared geometry tracking. Layout callbacks must preserve nodes and avoid data requests.
 (() => {
   "use strict";
@@ -1571,7 +1571,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.12";
   else boot();
 })();
 
-/* ===== Chrome 1.12 source: reporting.js ===== */
+/* ===== Chrome 1.14 source: reporting.js ===== */
 (() => {
   "use strict";
 
@@ -2083,11 +2083,11 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.12";
   }, true);
 })();
 
-/* ===== Chrome 1.12 source: contract_renewal.js ===== */
+/* ===== Chrome 1.14 source: contract_renewal.js ===== */
 (() => {
   "use strict";
 
-  const VIRM_CONTRACT_VERSION = "1.12";
+  const VIRM_CONTRACT_VERSION = "1.14";
   
   
   
@@ -2195,7 +2195,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.12";
       </div>${negotiation}`;
     };
     globalThis[SHARED_CONTRACT_UI_KEY] = Object.freeze({
-    version: "1.12",
+    version: "1.14",
       markup: sharedContractMarkup,
     });
   }
@@ -5449,7 +5449,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.12";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
 })();
 
-/* ===== Chrome 1.12 source: training_route.js ===== */
+/* ===== Chrome 1.14 source: training_route.js ===== */
 // LOCKED TRAINING PLANNER CORE – isolated from the rest of VIRM Assistant.
 // VMAN kan skifte side internt uden en fuld dokument-navigation. Content scripts
 // genkøres ikke ved sådan en navigation, så vi tvinger én normal reload, når
@@ -5485,7 +5485,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.12";
   else document.addEventListener("DOMContentLoaded", startObserver, { once: true });
 })();
 
-/* ===== Chrome 1.12 source: content.js ===== */
+/* ===== Chrome 1.14 source: content.js ===== */
 (() => {
   "use strict";
   if (globalThis.__VIRM_KV_MODE_V1__) return;
@@ -12751,7 +12751,14 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   function loadCache() {
     try {
       const value = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
-      return value && typeof value === "object" ? value : {};
+      if (!value || typeof value !== "object") return {};
+      // A lookup before the first training must not hide a later training for
+      // the full four-hour cache window. Retry missing PP on the next page load;
+      // keep fresh incomplete results in memory to avoid repeated requests here.
+      for (const [id, item] of Object.entries(value)) {
+        if (optionalFiniteKpNumber(item?.pp) === null) delete value[id];
+      }
+      return value;
     } catch (_error) {
       return {};
     }
@@ -14090,7 +14097,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
     const cells = valueCells(data.row);
     if (!cells.pp || !cells.kp) return;
 
-    const pp = Number(summary?.pp);
+    const pp = optionalFiniteKpNumber(summary?.pp);
     const age = bestAvailableKpAge(summary?.age, data.marketAge);
     const sum = firstFiniteKpNumber(summary?.sum, data.marketSum);
     const position = data.position || summary?.position || "";
@@ -14135,7 +14142,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
     if (!kpCell) return;
     const kpContent = kpCell.querySelector(".virm-scout-kp-content") || kpCell;
 
-    const pp = Number(summary?.pp);
+    const pp = optionalFiniteKpNumber(summary?.pp);
     const age = bestAvailableKpAge(summary?.age, data.marketAge);
     const sum = firstFiniteKpNumber(summary?.sum, data.marketSum);
     const position = data.position || summary?.position || "";
@@ -14629,7 +14636,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
         marketAge: liveProfileAge,
         marketSum: liveProfileSum
       });
-      const pp = Number(summary?.pp);
+      const pp = optionalFiniteKpNumber(summary?.pp);
       const age = bestAvailableKpAge(summary?.age, liveProfileAge);
       const sum = firstFiniteKpNumber(summary?.sum, liveProfileSum);
       const position = positionBeforeFetch || summary?.position || "";
@@ -18367,7 +18374,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   else boot();
 })();
 
-/* ===== Chrome 1.12 source: control_center.js ===== */
+/* ===== Chrome 1.14 source: control_center.js ===== */
 (function initializeControlCenter() {
   "use strict";
 
@@ -18388,7 +18395,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   if (globalThis.__VIRM_CONTROL_CENTER_V2__) return;
   globalThis.__VIRM_CONTROL_CENTER_V2__ = true;
 
-  const BUILD_VERSION = "1.12";
+  const BUILD_VERSION = "1.14";
   const QUERY_KEY = "virm_control_center";
   const NAV_SECTION_ID = "virm-assistant-control-center-nav-section";
   const NAV_LINK_ID = "virm-assistant-control-center-nav-link";
@@ -23603,7 +23610,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   }
 })();
 
-/* ===== Chrome 1.12 source: training_planner.js ===== */
+/* ===== Chrome 1.14 source: training_planner.js ===== */
 (() => {
   "use strict";
 
@@ -32478,7 +32485,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   });
 })();
 
-/* ===== Chrome 1.12 source: player_forecast.js ===== */
+/* ===== Chrome 1.14 source: player_forecast.js ===== */
 // VIRM Assistant 0.1.282 – finalized three-factor development model for ages 28-40.
 // Factor 1 uses the existing empirical per-stat quantile curves as a sum-neutral distribution calibration.
 // Factor 2 controls total ability-sum development. Factor 3 is the conservative quality-at-28 correction.

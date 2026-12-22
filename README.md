@@ -2,7 +2,7 @@
 
 VIRM Assistant er en uofficiel browserudvidelse til Virtual Manager, som tilføjer værktøjer direkte på spillets sider.
 
-**Seneste Safari-udgave: 1.12 til både Mac og iPhone/iPad.**
+**Seneste Safari-udgave: 1.14 til både Mac og iPhone/iPad.**
 
 ## Funktioner
 
@@ -25,11 +25,11 @@ Der findes særskilte versioner til:
 - iPhone og iPad
 - Safari på Mac
 
-I 1.12 er kompasretningerne i Kontrolcenterets stadionvisning rettet. Vest vises øverst, Øst nederst, Syd til venstre og Nord til højre på både senior- og ungdomsstadionet. Danske og engelske manualer følger med, og det anonyme aktivitetssignal beskrives nedenfor. [Se udgivelsesnoterne til 1.12](safari/RELEASE_NOTES_1.12.md).
+I 1.14 er en fejl rettet, hvor manglende PP-data kunne vises som 0,00. Et gemt opslag uden PP opdateres ved næste sideindlæsning, så spillerens første træning kan bruges. Stadionvisningen har fortsat Vest øverst, Øst nederst, Syd til venstre og Nord til højre. Danske og engelske manualer følger med, og det anonyme aktivitetssignal beskrives nedenfor. [Se udgivelsesnoterne til 1.14](safari/RELEASE_NOTES_1.14.md).
 
 ### English
 
-**Latest Safari release: 1.12 for both Mac and iPhone/iPad.** VIRM Assistant adds a customizable Control center, Training Module, Contract renewal, Tactic Scheduler, club ratings and player analysis directly to Virtual Manager. In 1.12, the compass directions in the Stadiums view in Control center are corrected. West is at the top, east at the bottom, south on the left and north on the right for both senior and youth stadiums. Danish and English manuals are included. The privacy policy below describes the anonymous activity signal. [See the 1.12 release notes](safari/RELEASE_NOTES_1.12.md).
+**Latest Safari release: 1.14 for both Mac and iPhone/iPad.** VIRM Assistant adds a customizable Control center, Training Module, Contract renewal, Tactic Scheduler, club ratings and player analysis directly to Virtual Manager. Version 1.14 fixes missing PP data being displayed as 0.00. A saved lookup without PP is refreshed on the next page load, allowing the player's first training to be used. The Stadiums view continues to show west at the top, east at the bottom, south on the left and north on the right. Danish and English manuals are included. The privacy policy below describes the anonymous activity signal. [See the 1.14 release notes](safari/RELEASE_NOTES_1.14.md).
 
 **[Installation guide and Safari downloads in English](INSTALLATION_EN.md)**
 
