@@ -3,7 +3,7 @@
 // @name:da      VIRM Assistant – Safari Mac
 // @name:en      VIRM Assistant – Safari Mac
 // @namespace    https://www.virtualmanager.com/
-// @version      1.14
+// @version      1.15
 // @description  VIRM Assistant til Virtual Manager på Safari til Mac.
 // @description:da VIRM Assistant til Virtual Manager på Safari til Mac.
 // @description:en VIRM Assistant for Virtual Manager on Safari for Mac.
@@ -142,7 +142,7 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
   chromeShim.runtime={
     ...(chromeShim.runtime||{}),
     getURL(path){return resourceUrls[String(path||"").replace(/^\/+/,"")]||"";},
-    getManifest(){return {name:"VIRM Assistant",version:"1.14.0",version_name:"1.14"};},
+    getManifest(){return {name:"VIRM Assistant",version:"1.15.0",version_name:"1.15"};},
   };
   globalThis.chrome=chromeShim;
 
@@ -151,7 +151,7 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
   pageCss.textContent=VIRM_MAC_PAGE_CSS+"\n"+VIRM_MAC_TRAINING_HOST_CSS;
   (document.head||document.documentElement).appendChild(pageCss);
 
-/* ===== Chrome 1.14 source: localization.js ===== */
+/* ===== Chrome 1.15 source: localization.js ===== */
 (() => {
   "use strict";
 
@@ -911,7 +911,7 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
     attributes: true, attributeFilter: ["lang", "xml:lang", "content"] });
 })();
 
-/* ===== Chrome 1.14 source: request_guard.js ===== */
+/* ===== Chrome 1.15 source: request_guard.js ===== */
 (() => {
   "use strict";
 
@@ -1401,10 +1401,10 @@ const DB_NAME = "VIRMExtensionUserscriptMac";
   else document.addEventListener("DOMContentLoaded", applyDomState, { once: true });
 })();
 
-/* ===== Chrome 1.14 source: version.js ===== */
-globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.14";
+/* ===== Chrome 1.15 source: version.js ===== */
+globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.15";
 
-/* ===== Chrome 1.14 source: layout_observer.js ===== */
+/* ===== Chrome 1.15 source: layout_observer.js ===== */
 // Shared geometry tracking. Layout callbacks must preserve nodes and avoid data requests.
 (() => {
   "use strict";
@@ -1571,7 +1571,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.14";
   else boot();
 })();
 
-/* ===== Chrome 1.14 source: reporting.js ===== */
+/* ===== Chrome 1.15 source: reporting.js ===== */
 (() => {
   "use strict";
 
@@ -2083,11 +2083,11 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.14";
   }, true);
 })();
 
-/* ===== Chrome 1.14 source: contract_renewal.js ===== */
+/* ===== Chrome 1.15 source: contract_renewal.js ===== */
 (() => {
   "use strict";
 
-  const VIRM_CONTRACT_VERSION = "1.14";
+  const VIRM_CONTRACT_VERSION = "1.15";
   
   
   
@@ -2195,7 +2195,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.14";
       </div>${negotiation}`;
     };
     globalThis[SHARED_CONTRACT_UI_KEY] = Object.freeze({
-    version: "1.14",
+    version: "1.15",
       markup: sharedContractMarkup,
     });
   }
@@ -5449,7 +5449,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.14";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
 })();
 
-/* ===== Chrome 1.14 source: training_route.js ===== */
+/* ===== Chrome 1.15 source: training_route.js ===== */
 // LOCKED TRAINING PLANNER CORE – isolated from the rest of VIRM Assistant.
 // VMAN kan skifte side internt uden en fuld dokument-navigation. Content scripts
 // genkøres ikke ved sådan en navigation, så vi tvinger én normal reload, når
@@ -5485,7 +5485,7 @@ globalThis.__VIRM_ASSISTANT_BUILD_VERSION__ = "1.14";
   else document.addEventListener("DOMContentLoaded", startObserver, { once: true });
 })();
 
-/* ===== Chrome 1.14 source: content.js ===== */
+/* ===== Chrome 1.15 source: content.js ===== */
 (() => {
   "use strict";
   if (globalThis.__VIRM_KV_MODE_V1__) return;
@@ -18374,7 +18374,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   else boot();
 })();
 
-/* ===== Chrome 1.14 source: control_center.js ===== */
+/* ===== Chrome 1.15 source: control_center.js ===== */
 (function initializeControlCenter() {
   "use strict";
 
@@ -18395,7 +18395,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   if (globalThis.__VIRM_CONTROL_CENTER_V2__) return;
   globalThis.__VIRM_CONTROL_CENTER_V2__ = true;
 
-  const BUILD_VERSION = "1.14";
+  const BUILD_VERSION = "1.15";
   const QUERY_KEY = "virm_control_center";
   const NAV_SECTION_ID = "virm-assistant-control-center-nav-section";
   const NAV_LINK_ID = "virm-assistant-control-center-nav-link";
@@ -19550,30 +19550,33 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   function collectTrainingExerciseLinks(doc) {
     const found = {};
     if (!doc?.querySelectorAll) return found;
-    const anchors = Array.from(doc.querySelectorAll('a[href*="/training_exercises"]'));
-    anchors.forEach(anchor => {
-      const path = trainingExercisePathFromHref(anchor.getAttribute("href") || anchor.href);
-      if (!path) return;
-      let context = "";
-      let node = anchor;
-      for (let depth = 0; node && depth < 6; depth += 1, node = node.parentElement) {
-        context += ` ${node.textContent || ""} ${node.className || ""} ${node.id || ""}`;
-      }
-      let kind = trainingTeamKindFromText(context);
-      if (!kind) {
-        const headings = Array.from(doc.querySelectorAll("h1,h2,h3,h4,.heading,.title"));
-        let preceding = "";
-        headings.forEach(heading => {
-          if (heading.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) preceding = heading.textContent || "";
-        });
-        kind = trainingTeamKindFromText(preceding);
-      }
-      if (kind && !found[kind]) found[kind] = path;
-    });
+    // The training controls carry the resolved team identity. Prefer these
+    // explicit IDs over text from a sidebar shared by both squads.
     Array.from(doc.querySelectorAll(".virm-assistant-training-control[data-squad-kind][data-squad-id]")).forEach(control => {
       const kind = String(control.dataset.squadKind || "");
       const id = String(control.dataset.squadId || "").match(/^\d+$/)?.[0] || "";
       if ((kind === "senior" || kind === "youth") && id && !found[kind]) found[kind] = `/squads/${id}/training_exercises`;
+    });
+    const anchors = Array.from(doc.querySelectorAll('a[href*="/training_exercises"]'));
+    anchors.forEach(anchor => {
+      const path = trainingExercisePathFromHref(anchor.getAttribute("href") || anchor.href);
+      if (!path) return;
+      let kind = "";
+      let node = anchor;
+      for (let depth = 0; node && depth < 6; depth += 1, node = node.parentElement) {
+        const context = normalizedTrainingText(`${node.textContent || ""} ${node.className || ""} ${node.id || ""}`);
+        const hasSenior = /senior/.test(context);
+        const hasYouth = /ungdom|youth/.test(context);
+        // Stop at a shared wrapper; its other team must not influence this link.
+        if (hasSenior && hasYouth) break;
+        if (hasSenior || hasYouth) {
+          kind = hasSenior ? "senior" : "youth";
+          break;
+        }
+      }
+      if (!kind) kind = trainingHistoryHeadingKind(doc, anchor);
+      const otherKind = kind === "senior" ? "youth" : "senior";
+      if (kind && !found[kind] && found[otherKind] !== path) found[kind] = path;
     });
     return found;
   }
@@ -19616,12 +19619,24 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   }
 
   function applyTrainingExerciseLinks(module) {
+    // Until the team-specific destination is known, do not send either arrow
+    // to the generic /training page, which may open the senior squad.
+    ["senior", "youth"].forEach(kind => {
+      const arrow = module.querySelector(`[data-virm-training-team="${kind}"] .virm-cc-team-name .virm-cc-arrow`);
+      if (arrow) {
+        arrow.removeAttribute("href");
+        arrow.setAttribute("aria-disabled", "true");
+      }
+    });
     resolveTrainingExerciseLinks().then(paths => {
       ["senior", "youth"].forEach(kind => {
         const path = paths?.[kind];
         const team = module.querySelector(`[data-virm-training-team="${kind}"]`);
-        const arrow = team?.querySelector(".virm-cc-arrow");
-        if (path && arrow) arrow.href = sitePath(path);
+        const arrow = team?.querySelector(".virm-cc-team-name .virm-cc-arrow");
+        if (path && arrow) {
+          arrow.href = sitePath(path);
+          arrow.removeAttribute("aria-disabled");
+        }
       });
     }).catch(() => {});
   }
@@ -23610,7 +23625,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   }
 })();
 
-/* ===== Chrome 1.14 source: training_planner.js ===== */
+/* ===== Chrome 1.15 source: training_planner.js ===== */
 (() => {
   "use strict";
 
@@ -32485,7 +32500,7 @@ function virmOfficialRatingStyleForDisplayedValue(value) {
   });
 })();
 
-/* ===== Chrome 1.14 source: player_forecast.js ===== */
+/* ===== Chrome 1.15 source: player_forecast.js ===== */
 // VIRM Assistant 0.1.282 – finalized three-factor development model for ages 28-40.
 // Factor 1 uses the existing empirical per-stat quantile curves as a sum-neutral distribution calibration.
 // Factor 2 controls total ability-sum development. Factor 3 is the conservative quality-at-28 correction.
